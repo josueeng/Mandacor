@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 
 import { ActionButton, Card, ErrorNotice, Field, Screen, ScreenHeader, SectionHeader, StatusBadge, uiStyles } from '@/src/components/ui';
+import { StockShopSelector } from '@/src/components/FormulaStockCard';
 import { presentState } from '@/src/presentation/format';
 import { useMandacor } from '@/src/state/AppContext';
 import { colors } from '@/src/theme/tokens';
@@ -42,6 +43,7 @@ export default function SettingsScreen() {
         subtitle="Servidor local, espectrofotômetro e informações técnicas do aplicativo."
       />
       <ErrorNotice message={state.errorMessage} />
+      <Card tone="info"><SectionHeader>ESTOQUE DA LOJA</SectionHeader><StockShopSelector /></Card>
       <Card tone="info">
         <SectionHeader>REGISTROS</SectionHeader>
         <Text style={uiStyles.muted}>Consulte os ajustes e medições registrados na sessão atual.</Text>

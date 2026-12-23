@@ -25,12 +25,14 @@ import {
   DiscoveredInstrument,
   InstrumentStatus,
   RemoteState,
+  StockShop,
 } from '@/src/types/api';
 import { CriticalActionGuard, operationNeedsWaitRequest, shouldResumeOperation } from '@/src/features/startup/model';
 import { recoverOperation, recoverSession } from '@/src/features/startup/recovery';
 
 const STORAGE = {
   baseUrl: '@mandacor/base-url',
+  stockShop: '@mandacor/stock-shop',
   sessionId: '@mandacor/session-id',
   operationId: '@mandacor/operation-id',
   pendingAdjustmentId: '@mandacor/pending-adjustment-id',
@@ -45,6 +47,8 @@ export type StartupPhase = 'CONFIG' | 'API' | 'INSTRUMENT' | 'SESSION' | 'OPERAT
 interface MandacorState {
   hydrated: boolean;
   baseUrl: string;
+  stockShop: StockShop | null;
+  selectStockShop: (shop: StockShop) => Promise<void>;
   apiOnline: boolean;
   apiState: RemoteState;
   instrumentState: RemoteState;
@@ -83,6 +87,7 @@ const AppContext = createContext<MandacorState | null>(null);
 export function AppProvider({ children }: PropsWithChildren) {
   const [hydrated, setHydrated] = useState(false);
   const [baseUrl, setBaseUrl] = useState(DEFAULT_URL);
+  const [stockShop, setStockShop] = useState<StockShop | null>(null);
   const [apiOnline, setApiOnline] = useState(false);
   const [apiState, setApiState] = useState<RemoteState>('UNKNOWN');
   const [instrumentState, setInstrumentState] = useState<RemoteState>('UNKNOWN');
@@ -189,6 +194,8 @@ export function AppProvider({ children }: PropsWithChildren) {
     void (async () => {
       const entries = await AsyncStorage.multiGet(Object.values(STORAGE));
       const values = Object.fromEntries(entries);
+      const savedShop = values[STORAGE.stockShop];
+      if (savedShop === 'ARARIPINA' || savedShop === 'SIMOES') setStockShop(savedShop);
       let savedUrl = FORCE_ENV_URL ? DEFAULT_URL : values[STORAGE.baseUrl] ?? DEFAULT_URL;
       try {
         savedUrl = normalizeBaseUrl(savedUrl);
@@ -214,6 +221,11 @@ export function AppProvider({ children }: PropsWithChildren) {
       setHydrated(true);
     })();
   }, [bootstrap]);
+
+  const selectStockShop = useCallback(async (shop: StockShop) => {
+    await AsyncStorage.setItem(STORAGE.stockShop, shop);
+    setStockShop(shop);
+  }, []);
 
   const setApiUrl = useCallback(async (value: string) => {
     const normalized = normalizeBaseUrl(value);
@@ -547,6 +559,8 @@ export function AppProvider({ children }: PropsWithChildren) {
   const value = useMemo<MandacorState>(() => ({
     hydrated,
     baseUrl,
+    stockShop,
+    selectStockShop,
     apiOnline,
     apiState,
     instrumentState,
@@ -579,7 +593,7 @@ export function AppProvider({ children }: PropsWithChildren) {
     clearError: () => { setErrorMessage(null); setErrorTechnicalCode(null); },
     enterAnyway: () => { setHydrated(true); setStartupPhase('READY'); },
   }), [
-    hydrated, baseUrl, apiOnline, apiState, instrumentState, instrument, candidates, currentSession, activeOperation, pendingAdjustment,
+    hydrated, baseUrl, stockShop, selectStockShop, apiOnline, apiState, instrumentState, instrument, candidates, currentSession, activeOperation, pendingAdjustment,
     busy, errorMessage, errorTechnicalCode, startupPhase, startupDetail, lastCheckedAt, latencyMs, serverVersion,
     setApiUrl, testAndSaveApiUrl, testApi, refreshInstrument, connectInstrument,
     disconnectInstrument, createComparison, refreshSession, prepareCapture, replaceWithLatest, cancelCapture,

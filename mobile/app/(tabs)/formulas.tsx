@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FormulaStockCard } from '@/src/components/FormulaStockCard';
 import { MandacorApiClient } from '@/src/api/client';
 import { friendlyError } from '@/src/api/errors';
 import { ActionButton, Card, EmptyState, ErrorNotice, Field, Screen, ScreenHeader, TechnicalRow } from '@/src/components/ui';
@@ -233,6 +234,7 @@ export default function FormulasScreen() {
         <ActionButton label="VOLTAR À BUSCA POR TEXTO" secondary onPress={() => setSpectralItems(null)} />
       </View>
     </> : <Text style={styles.counter}>{total.toLocaleString('pt-BR')} CORES ENCONTRADAS</Text>}
+    {spectralItems?.[0] && <FormulaStockCard key={spectralItems[0].code + ':' + spectralItems[0].matched_measurement_id} code={spectralItems[0].code} refreshKey={spectralItems[0].matched_measurement_id} />}
     {displayedItems.map((item) => <Card key={item.code} tone={item.reading_count === 0 ? 'danger' : 'info'}>
       <Pressable accessibilityRole="button" onPress={() => openFormula(item.code)} style={styles.formulaLink}>
           <View style={styles.titleRow}>
