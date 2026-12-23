@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FormulaStockCard } from '@/src/components/FormulaStockCard';
 import { MandacorApiClient } from '@/src/api/client';
 import { friendlyError } from '@/src/api/errors';
 import { ActionButton, Callout, Card, EmptyState, ErrorNotice, Field, Screen, ScreenHeader, SectionHeader, TechnicalRow } from '@/src/components/ui';
@@ -172,6 +173,7 @@ export default function FormulaScreen() {
     <ErrorNotice message={error ?? app.errorMessage} />
     {!formula && !error && <EmptyState>Carregando componentes e quantidades...</EmptyState>}
     {formula && <>
+      <FormulaStockCard key={formula.code} code={formula.code} />
       <Card>
         <TechnicalRow label="Código" value={formula.display_code} />
         {!!formula.universal_code && <TechnicalRow label="Cód. universal" value={formula.universal_code} />}

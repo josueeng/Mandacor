@@ -19,6 +19,8 @@ import {
   HealthResponse,
   InstrumentStatus,
   PaintSystem,
+  PaintAvailability,
+  StockShop,
   PigmentRecommendation,
 } from '@/src/types/api';
 import { MandacorApiError, parseApiError } from './errors';
@@ -110,6 +112,10 @@ export class MandacorApiClient {
 
   getFormula(productCode: string): Promise<FormulaProduct> {
     return this.request(`/api/v1/formulas/${encodeURIComponent(productCode)}`);
+  }
+
+  formulaAvailability(code: string, shop: StockShop): Promise<PaintAvailability> {
+    return this.request(`/api/v1/formulas/${encodeURIComponent(code)}/availability?shop_id=${encodeURIComponent(shop)}`, {}, 36000);
   }
 
   createFormula(payload: FormulaUpsertPayload): Promise<FormulaProduct> {

@@ -47,6 +47,7 @@ from mandacor.domain.adjustments import AdjustmentComponent
 from mandacor.domain.measurements import MeasurementNotFoundError
 from mandacor.domain.pigments import PaintContext
 from mandacor.infrastructure.config.json_config import JsonConfigurationRepository
+from mandacor.infrastructure.gestaoclick import check_availability
 from mandacor.infrastructure.instruments.byk.exceptions import InstrumentError
 from mandacor.infrastructure.storage.pending_adjustment_json import (
     JsonPendingAdjustmentRepository,
@@ -357,6 +358,13 @@ def create_app(
             ],
             "total_compared": result["total"],
         }
+
+    @app.get("/api/v1/formulas/{product_code}/availability")
+    def formula_availability(product_code: str, shop_id: str = Query(pattern="^(ARARIPINA|SIMOES)$")):
+        return JSONResponse(
+            check_availability(catalog.get(product_code), shop_id),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/v1/formulas/{product_code}")
     def formula(product_code: str):

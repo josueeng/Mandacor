@@ -54,6 +54,28 @@ export interface FormulaProduct extends FormulaProductSummary {
   variants: FormulaVariant[];
 }
 
+export type StockShop = 'ARARIPINA' | 'SIMOES';
+export interface PaintStockProduct {
+  code: string;
+  name: string;
+  kind: 'ready' | 'manipulated';
+  stock: number | null;
+  status: 'in_stock' | 'out_of_stock' | 'made_to_order' | 'review' | 'inactive';
+  identity: 'formula_code' | 'color_name_system';
+}
+
+export interface PaintAvailability {
+  shop_id: StockShop;
+  shop_name: string;
+  formula_code: string;
+  universal_code: string;
+  status: 'ready_in_stock' | 'made_to_order' | 'ready_out_of_stock' | 'review' | 'not_found' | 'unavailable' | 'unconfigured';
+  products: PaintStockProduct[];
+  message: string;
+  checked_at: string;
+  complete: boolean;
+}
+
 export interface FormulaSearchResult {
   items: FormulaProductSummary[];
   total: number;
